@@ -321,6 +321,7 @@ main { padding: 14px 16px 8px; }
 .form { display: flex; flex-direction: column; gap: 11px; }
 .row { display: flex; gap: 10px; align-items: flex-end; }
 .row.two > * { flex: 1; min-width: 0; }
+.row.three > * { flex: 1; min-width: 0; }
 .seg-row { align-items: center; }
 .seg-row .seg { flex: 0 0 auto; }
 .seg-row input[type="date"] { flex: 1; }

@@ -182,7 +182,7 @@
           <button type="button" class="ghost" id="fixed-add-btn">+ 항목 추가</button>
         </div>
         <ul class="fixed-list" id="fixed-list"></ul>
-        <p class="empty" id="fixed-empty" hidden>고정지출이 없어요. 구독·공과금을 추가해 보세요.</p>
+        <p class="empty" id="fixed-empty" hidden>고정지출이 없어요. 구독·공과금을 추가하거나, 설정에서 구글 시트를 불러오세요.</p>
       </div>
 
       <form class="panel form" id="fixed-form" hidden autocomplete="off">
@@ -200,9 +200,10 @@
           <label class="field"><span>담당</span><select id="fx-owner"></select></label>
         </div>
         <label class="field"><span>비고 <em>선택</em></span><input type="text" id="fx-note" maxlength="40" placeholder="매월 17일" /></label>
-        <div class="row two">
+        <div class="row three">
           <button type="submit" class="primary" id="fx-submit">저장</button>
           <button type="button" class="ghost" id="fixed-form-cancel">닫기</button>
+          <button type="button" class="ghost danger" id="fixed-delete" hidden>삭제</button>
         </div>
       </form>
     </section>
@@ -270,7 +271,7 @@
           <label class="field"><span>사용자 1</span><input type="text" id="set-user1" maxlength="8" /></label>
           <label class="field"><span>사용자 2</span><input type="text" id="set-user2" maxlength="8" /></label>
         </div>
-        <p class="fineprint">공용 라벨은 <b id="set-labels">정일, 유진</b>처럼 쉼표로 구분해 저장됩니다.</p>
+        <p class="fineprint">여기서 정한 이름이 상단 필터와 입력 화면에 쓰입니다. 공용 라벨은 <b id="set-labels">나, 배우자</b>처럼 쉼표로 구분되어 시트 설정 탭에 저장됩니다.</p>
       </div>
 
       <div class="panel">

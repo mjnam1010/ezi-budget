@@ -7,7 +7,9 @@
 
   /* ───────────────────────── 상수 ───────────────────────── */
   var STORE_KEY = 'ezi.budget.v1';
-  var DEFAULT_METHODS = ['신한체크', '현대ZERO', '현금·계좌', '유진카드', '기타'];
+  // 결제수단·사용자 이름의 실제 값은 시트의 '설정' 탭이나 앱 설정에서 옵니다.
+  // 이 저장소는 공개되므로 기본값에 실제 카드명·이름을 넣지 않습니다.
+  var DEFAULT_METHODS = ['체크카드', '신용카드', '현금·계좌', '기타'];
   var DEFAULT_ACCOUNTS = [
     { name: '고정지출 통장', role: '공과금·구독·보험·주거비', ratio: 35, target: 0, doneMonth: '', memo: '매달 자동이체용' },
     { name: '생활비 통장', role: '식비·교통·마트·부부 공용 지출', ratio: 30, target: 0, doneMonth: '', memo: '체크·신용카드 연결' },
@@ -25,7 +27,7 @@
     tx: [],
     fixed: [],
     accounts: DEFAULT_ACCOUNTS.slice(),
-    settings: { salary: 0, users: ['정일', '유진'], methods: DEFAULT_METHODS.slice(), sheetUrl: '', lastSync: null, lastPull: null }
+    settings: { salary: 0, users: ['나', '배우자'], methods: DEFAULT_METHODS.slice(), sheetUrl: '', lastSync: null, lastPull: null }
   };
 
   var ui = {
@@ -123,7 +125,7 @@
       title: t.title || '',
       amount: Math.abs(num(t.amount)),
       method: t.method || '기타',
-      user: t.user || state.settings.users[0] || '정일',
+      user: t.user || state.settings.users[0] || '나',
       memo: t.memo || ''
     };
   }
@@ -545,6 +547,7 @@
     var form = $('fixed-form');
     form.hidden = false;
     ui.editingFx = id || null;
+    $('fixed-delete').hidden = !id;
     if (id) {
       var f = state.fixed.find(function (x) { return x.id === id; });
       if (!f) return;
@@ -759,6 +762,8 @@
   }
 
   async function pullFromSheet() {
+    state.settings.sheetUrl = ($('sheet-url').value || '').trim();
+    save();
     var url = sheetUrl();
     if (!url) { formMsg('sheet-msg', '먼저 웹 앱 URL을 저장해 주세요.', true); return; }
     if (!confirm('시트의 데이터로 이 기기의 데이터를 바꿀까요?\n이 기기에만 있던 내역은 사라집니다.')) return;
@@ -786,6 +791,8 @@
   }
 
   async function pushToSheet() {
+    state.settings.sheetUrl = ($('sheet-url').value || '').trim();
+    save();
     var url = sheetUrl();
     if (!url) { formMsg('sheet-msg', '먼저 웹 앱 URL을 저장해 주세요.', true); return; }
     if (!confirm('이 기기의 데이터로 구글 시트를 덮어쓸까요?\n시트에만 있던 내역은 사라집니다.')) return;
@@ -914,6 +921,7 @@
       $('fixed-form').hidden = true;
       ui.editingFx = null;
     });
+    $('fixed-delete').addEventListener('click', deleteFixed);
     bindMoney($('fx-amount'));
 
     // 통장
