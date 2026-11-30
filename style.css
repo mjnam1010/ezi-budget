@@ -19,6 +19,9 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+/* hidden 속성이 display 규칙(.form 등)에 지지 않도록 */
+[hidden] { display: none !important; }
+
 html, body {
   margin: 0;
   padding: 0;
