@@ -365,8 +365,8 @@
         '<span class="v">' + comma(e.value) + '</span></div>';
     }).join('');
     body.innerHTML =
-      '<strong class="mbig">' + esc(top.user) + '<span class="u">더 썼어요</span></strong>' +
-      '<div class="msub">전체 지출의 ' + Math.round(top.value / total * 100) + '%</div>' +
+      '<strong class="mbig">' + esc(top.user) + '</strong>' +
+      '<div class="msub">이번 달 지출 1위 · ' + Math.round(top.value / total * 100) + '%</div>' +
       bar + rows;
   }
 

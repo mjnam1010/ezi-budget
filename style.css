@@ -373,7 +373,7 @@ main { padding: 4px 16px 8px; }
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: -.03em;
   color: #35302A;
@@ -842,7 +842,7 @@ button.link-btn {
   background: transparent;
   color: #B4AA98;
   font: inherit;
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: -.02em;
   padding: 6px 2px 5px;
@@ -850,7 +850,7 @@ button.link-btn {
   cursor: pointer;
   transition: background .16s ease, color .16s ease;
 }
-.nav-btn svg { width: 20px; height: 20px; }
+.nav-btn svg { width: 21px; height: 21px; }
 .nav-btn.on { background: var(--sky-soft); color: var(--sky-ink); }
 
 /* ── 토스트 ──────────────────────────────── */
