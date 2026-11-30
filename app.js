@@ -310,7 +310,7 @@
     body.innerHTML =
       '<strong class="mbig">' + comma(s.expense) + '<span class="u">원</span></strong>' +
       '<div class="mline"><span class="n">최근 · ' + esc(recent.title || recent.category) + '</span>' +
-      '<span class="v">' + comma(recent.amount) + '</span></div>' +
+      '<span class="v">' + comma(recent.amount) + '원</span></div>' +
       '<div class="mline"><span class="n">최다 · ' + esc(catTop) + '</span><span class="pct">' + pct + '%</span></div>';
   }
 
