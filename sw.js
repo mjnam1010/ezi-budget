@@ -1,6 +1,7 @@
-/* 오프라인에서도 홈 화면 앱이 열리도록 앱 껍데기만 캐시합니다.
+/* 오프라인에서도 홈 화면 앱이 열리도록 앱 껍데기를 캐시합니다.
+ * 평소에는 네트워크를 먼저 쓰고(새 버전이 바로 반영), 네트워크가 없을 때만 캐시를 씁니다.
  * 가계부 데이터는 localStorage에 있으므로 캐시와 무관합니다. */
-var CACHE = 'ezi-budget-v2';
+var CACHE = 'ezi-budget-v3';
 var ASSETS = [
   './',
   './index.html',
@@ -15,7 +16,11 @@ var ASSETS = [
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
-    caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); })
+    caches.open(CACHE).then(function (c) {
+      return Promise.all(ASSETS.map(function (u) {
+        return c.add(new Request(u, { cache: 'reload' })).catch(function () { /* 개별 실패는 무시 */ });
+      }));
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 
@@ -33,28 +38,16 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin !== location.origin) return; // 구글 시트 요청은 건드리지 않습니다.
 
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
-        return res;
-      }).catch(function () {
-        return caches.match('./index.html');
-      })
-    );
-    return;
-  }
-
   e.respondWith(
-    caches.match(req).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).then(function (res) {
-        if (res.ok && res.type === 'basic') {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        }
-        return res;
+    fetch(req).then(function (res) {
+      if (res && res.ok && res.type === 'basic') {
+        var copy = res.clone();
+        caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      }
+      return res;
+    }).catch(function () {
+      return caches.match(req).then(function (hit) {
+        return hit || caches.match('./index.html');
       });
     })
   );
