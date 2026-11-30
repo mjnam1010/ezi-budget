@@ -206,9 +206,18 @@
     $('month-label').textContent = monthLabel(ui.month);
   }
   function renderSyncState() {
-    var on = !!state.settings.sheetUrl;
-    $('sync-dot').className = 'dot ' + (on ? 'on' : 'off');
-    $('sync-label').textContent = on ? '시트 연결됨' : '로컬 저장';
+    updateLinkState();
+  }
+  function isScriptUrl(u) {
+    return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]+\/exec/.test(String(u || '').trim());
+  }
+  function updateLinkState() {
+    var v = (state.settings.sheetUrl || '').trim();
+    var ok = isScriptUrl(v);
+    $('sync-dot').className = 'dot ' + (ok ? 'on' : (v ? 'warn' : 'off'));
+    $('sync-label').textContent = ok ? '시트 연결됨' : (v ? '주소 확인' : '로컬 저장');
+    $('link-badge').textContent = ok ? '연결됨' : (v ? '주소 확인' : '미연결');
+    $('link-badge').className = 'badge' + (ok ? ' on' : (v ? ' warn' : ''));
   }
   function renderNav() {
     document.querySelectorAll('.nav-btn').forEach(function (b) {
@@ -433,8 +442,7 @@
   function renderSettings() {
     var s = state.settings;
     $('sheet-url').value = s.sheetUrl || '';
-    $('link-badge').textContent = s.sheetUrl ? '연결됨' : '미연결';
-    $('link-badge').className = 'badge' + (s.sheetUrl ? ' on' : '');
+    updateLinkState();
     $('set-salary').value = s.salary ? comma(s.salary) : '';
     $('set-user1').value = s.users[0];
     $('set-user2').value = s.users[1];
@@ -734,8 +742,12 @@
   /* ───────────────────────── 구글 시트 연동 ───────────────────────── */
   function sheetUrl() {
     var u = (state.settings.sheetUrl || '').trim();
-    if (!/^https:\/\/script\.google\.com\//.test(u)) return '';
-    return u;
+    return isScriptUrl(u) ? u : '';
+  }
+  function urlHelp() {
+    return (state.settings.sheetUrl || '').trim()
+      ? 'https://script.google.com/macros/s/…/exec 형식의 웹 앱 URL을 넣어 주세요.'
+      : '먼저 웹 앱 URL을 저장해 주세요.';
   }
   async function sheetRequest(payload) {
     var url = sheetUrl();
@@ -765,7 +777,7 @@
     state.settings.sheetUrl = ($('sheet-url').value || '').trim();
     save();
     var url = sheetUrl();
-    if (!url) { formMsg('sheet-msg', '먼저 웹 앱 URL을 저장해 주세요.', true); return; }
+    if (!url) { formMsg('sheet-msg', urlHelp(), true); return; }
     if (!confirm('시트의 데이터로 이 기기의 데이터를 바꿀까요?\n이 기기에만 있던 내역은 사라집니다.')) return;
     formMsg('sheet-msg', '불러오는 중…', false);
     try {
@@ -794,7 +806,7 @@
     state.settings.sheetUrl = ($('sheet-url').value || '').trim();
     save();
     var url = sheetUrl();
-    if (!url) { formMsg('sheet-msg', '먼저 웹 앱 URL을 저장해 주세요.', true); return; }
+    if (!url) { formMsg('sheet-msg', urlHelp(), true); return; }
     if (!confirm('이 기기의 데이터로 구글 시트를 덮어쓸까요?\n시트에만 있던 내역은 사라집니다.')) return;
     formMsg('sheet-msg', '저장하는 중…', false);
     try {
@@ -973,9 +985,7 @@
       urlTimer = setTimeout(function () {
         state.settings.sheetUrl = v;
         save();
-        renderSyncState();
-        $('link-badge').textContent = v ? '연결됨' : '미연결';
-        $('link-badge').className = 'badge' + (v ? ' on' : '');
+        updateLinkState();
       }, 400);
     });
     $('sheet-pull').addEventListener('click', pullFromSheet);
@@ -993,7 +1003,15 @@
       $(id).addEventListener('change', function () {
         var v = this.value.trim();
         if (!v) { this.value = state.settings.users[i]; return; }
-        state.settings.users[i] = v.slice(0, 8);
+        var oldName = state.settings.users[i];
+        var newName = v.slice(0, 8);
+        state.settings.users[i] = newName;
+        if (oldName !== newName) {
+          // 이미 기록된 내역의 사용자 이름도 함께 옮깁니다.
+          state.tx.forEach(function (t) { if (t.user === oldName) t.user = newName; });
+          state.fixed.forEach(function (f) { if (f.owner === oldName) f.owner = newName; });
+          if (ui.user === oldName) ui.user = newName;
+        }
         save();
         $('set-labels').textContent = state.settings.users.join(', ');
         render();

@@ -93,6 +93,7 @@ body { overscroll-behavior-y: contain; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: #c4c9d2; }
 .dot.on { background: var(--income); }
 .dot.off { background: #c4c9d2; }
+.dot.warn { background: #d99a1f; }
 
 .filters { margin-top: 10px; gap: 8px; }
 
@@ -492,6 +493,7 @@ button.link-btn {
   border-radius: 999px; padding: 3px 9px;
 }
 .badge.on { background: var(--income-soft); color: var(--income); }
+.badge.warn { background: #fdf3e2; color: #a57015; }
 .fineprint { font-size: 12px; color: var(--ink-3); margin: 10px 0 0; line-height: 1.5; }
 .fineprint b { color: var(--ink-2); font-weight: 650; }
 .details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
