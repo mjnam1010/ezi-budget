@@ -262,6 +262,7 @@
     $('dash-fixed-left').textContent = wonShort(ft.left);
 
     renderHeroBubble(s);
+    renderSpendSummary();
     renderExpenseCard(monthList, s);
     renderMethodCard(monthList);
     renderUserCard();
@@ -287,6 +288,73 @@
         (leftCount ? '고정지출 <b>' + leftCount + '건</b> 남았어요!' : '고정지출은 모두 챙겼어요!');
     }
     $('hero-text').innerHTML = html;
+  }
+
+  /* 월 통합 지출: 사용자 필터와 상관없이 두 사람 지출을 합쳐서 봅니다. */
+  var CAT_COLORS = ['#6FA9DD', '#C98BA4', '#7FBF9F', '#E0B970', '#9C8FD0', '#D98E73', '#8FB6C9', '#B9A57F'];
+
+  function catColor(name) {
+    var i = CATEGORIES['지출'].indexOf(name);
+    if (i >= 0) return CAT_COLORS[i % CAT_COLORS.length];
+    var h = 0;
+    String(name).split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) % 997; });
+    return CAT_COLORS[h % CAT_COLORS.length];
+  }
+
+  function renderSpendSummary() {
+    var monthName = Number(String(ui.month).split('-')[1]) + '월';
+    $('spend-title').textContent = monthName + ' 통합 지출';
+    $('spend-note').textContent = state.settings.users.join(' · ') + ' 합산';
+
+    var exps = txInMonth(ui.month).filter(function (t) { return t.kind === '지출'; });
+    var total = exps.reduce(function (a, t) { return a + t.amount; }, 0);
+    $('spend-chip').textContent = exps.length + '건';
+    $('spend-total').textContent = won(total);
+
+    var bar = $('spend-bar');
+    var list = $('spend-list');
+    var empty = $('spend-empty');
+
+    if (!total) {
+      bar.innerHTML = '';
+      bar.hidden = true;
+      list.innerHTML = '';
+      list.hidden = true;
+      empty.hidden = false;
+      return;
+    }
+    bar.hidden = false;
+    list.hidden = false;
+    empty.hidden = true;
+
+    var map = {}, order = [];
+    exps.forEach(function (t) {
+      var k = t.category || '기타';
+      if (!map[k]) { map[k] = { value: 0, count: 0 }; order.push(k); }
+      map[k].value += t.amount;
+      map[k].count += 1;
+    });
+    var rows = order.map(function (k) { return { label: k, value: map[k].value, count: map[k].count }; })
+      .sort(function (a, b) { return b.value - a.value; });
+
+    bar.innerHTML = rows.map(function (r) {
+      return '<i style="flex:' + Math.max(1, r.value) + ' 1 0%;background:' + catColor(r.label) + '"></i>';
+    }).join('');
+
+    list.innerHTML = rows.map(function (r) {
+      var share = total ? r.value / total * 100 : 0;
+      var pctLabel = share > 0 && share < 1 ? '1% 미만' : Math.round(share) + '%';
+      var color = catColor(r.label);
+      return '<li class="sp-row">' +
+        '<span class="sp-dot" style="background:' + color + '"></span>' +
+        '<span class="sp-name">' + esc(r.label) + '</span>' +
+        '<span class="sp-count">' + r.count + '건</span>' +
+        '<span class="sp-extra"></span>' +
+        '<span class="sp-amt">' + won(r.value) + '</span>' +
+        '<span class="sp-pct">' + pctLabel + '</span>' +
+        '<span class="sp-track"><i style="width:' + Math.max(2, Math.round(share)) + '%;background:' + color + '"></i></span>' +
+        '</li>';
+    }).join('');
   }
 
   function renderExpenseCard(list, s) {

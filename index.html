@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-<link rel="stylesheet" href="style.css?v=20261130g" />
+<link rel="stylesheet" href="style.css?v=20261130h" />
 </head>
 <body>
 <div class="app">
@@ -50,7 +50,7 @@
 
       <div class="hero">
         <img class="hero-img" src="assets/hero-ezi.png" width="1200" height="800"
-             alt="햇살 드는 책상 앞에서 작업하는 하늘색 Ezi 캐릭터" />
+             alt="햇살 드는 나무 책상에서 노트를 펼쳐 둔 하늘색 ㅎ 모양 Ezi 캐릭터" />
         <div class="bubble">
           <div class="bubble-top"><span class="bubble-ava" aria-hidden="true">ㅎ</span><span class="bubble-name">Ezi</span></div>
           <p class="bubble-text" id="hero-text">이번 달 기록을 기다리는 중이에요.</p>
@@ -75,6 +75,20 @@
           <strong class="sv gold" id="dash-fixed-left">0원</strong>
         </div>
       </div>
+
+      <article class="panel spend-panel" aria-label="월 통합 지출과 항목별 지출">
+        <div class="panel-head">
+          <h2><span class="em" aria-hidden="true">🧾</span><span id="spend-title">11월 통합 지출</span></h2>
+          <span class="chip" id="spend-chip">0건</span>
+        </div>
+        <div class="spend-head">
+          <strong class="spend-total" id="spend-total">0원</strong>
+          <span class="spend-note" id="spend-note">둘 합산</span>
+        </div>
+        <div class="spend-bar" id="spend-bar" aria-hidden="true"></div>
+        <ul class="spend-list" id="spend-list"></ul>
+        <p class="empty spend-empty" id="spend-empty" hidden>이번 달 지출이 아직 없어요.<br>내역을 남기면 항목별로 모아 드릴게요.</p>
+      </article>
 
       <div class="card-grid">
         <article class="mcard pink">
@@ -351,6 +365,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=20261130g"></script>
+<script src="app.js?v=20261130h"></script>
 </body>
 </html>

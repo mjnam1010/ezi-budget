@@ -559,6 +559,99 @@ main { padding: 4px 16px 8px; }
 .bar-track { height: 9px; background: #F3EDE1; border-radius: 99px; overflow: hidden; }
 .bar-fill { height: 100%; border-radius: 99px; transition: width .35s ease; }
 
+/* ── 월 통합 지출 ─────────────────────────── */
+.spend-panel .panel-head { margin-bottom: 6px; }
+.panel-head h2 .em { font-size: 13px; line-height: 1; }
+.spend-head {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-bottom: 9px;
+}
+.spend-total {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: #2F2A23;
+}
+.spend-note {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.spend-bar {
+  display: flex;
+  gap: 2px;
+  height: 9px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: #F4EEE2;
+  margin-bottom: 11px;
+}
+.spend-bar > i { display: block; height: 100%; border-radius: 99px; }
+.spend-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.sp-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.sp-dot {
+  width: 8px; height: 8px;
+  border-radius: 3px;
+  flex: 0 0 auto;
+}
+.sp-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: #443E34;
+  max-width: 46%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-count { font-size: 10.5px; font-weight: 600; color: var(--ink-3); }
+.sp-extra { flex: 1 1 auto; }
+.sp-amt {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #332E27;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sp-pct {
+  min-width: 34px;
+  text-align: right;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #9C927F;
+}
+.sp-track {
+  flex: 0 0 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: #F4EEE2;
+  overflow: hidden;
+  margin-top: 1px;
+}
+.sp-track > i { display: block; height: 100%; border-radius: 99px; transition: width .35s ease; }
+.spend-empty { margin: 0; }
+
 /* ── 내역 리스트 ─────────────────────────── */
 .tx-list, .fixed-list {
   list-style: none;
@@ -882,6 +975,8 @@ button.link-btn {
   .sl { font-size: 9.5px; }
   .sv { font-size: 11.5px; }
   .brand h1 { font-size: 17px; }
+  .spend-total { font-size: 22px; }
+  .sp-name { font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
