@@ -535,11 +535,11 @@
   }
 
   /* ───────────────────────── 고정지출 ───────────────────────── */
-  function toggleFixed(e) {
-    var id = e.currentTarget.getAttribute('data-fx-check');
+  function toggleFixed(input) {
+    var id = input.getAttribute('data-fx-check');
     var f = state.fixed.find(function (x) { return x.id === id; });
     if (!f) return;
-    f.checkedMonth = e.currentTarget.checked ? ui.month : '';
+    f.checkedMonth = input.checked ? ui.month : '';
     save();
     renderFixed();
   }
@@ -909,7 +909,7 @@
 
     // 고정지출
     $('fixed-list').addEventListener('change', function (e) {
-      if (e.target.matches('[data-fx-check]')) toggleFixed(e);
+      if (e.target.matches('[data-fx-check]')) toggleFixed(e.target);
     });
     $('fixed-list').addEventListener('click', function (e) {
       var ed = e.target.closest('[data-fx-edit]');
