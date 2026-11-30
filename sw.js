@@ -1,6 +1,6 @@
 /* 오프라인에서도 홈 화면 앱이 열리도록 앱 껍데기만 캐시합니다.
  * 가계부 데이터는 localStorage에 있으므로 캐시와 무관합니다. */
-var CACHE = 'ezi-budget-v1';
+var CACHE = 'ezi-budget-v2';
 var ASSETS = [
   './',
   './index.html',
