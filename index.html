@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>가계부</title>
+<meta name="description" content="부부 공용 가계부 — 대시보드, 통장 쪼개기, 고정지출, 내역 관리" />
+<meta name="theme-color" content="#f5f6f8" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="가계부" />
+<meta name="mobile-web-app-capable" content="yes" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 3.5h12a1 1 0 0 1 1 1v16l-3.5-2.2L12 21l-3.5-2.7L5 20.5v-16a1 1 0 0 1 1-1z"/>
+            <path d="M9 8h6M9 12h6"/>
+          </svg>
+        </span>
+        <h1>가계부</h1>
+      </div>
+      <div class="sync-state" id="sync-state" title="구글 시트 연결 상태">
+        <span class="dot" id="sync-dot"></span><span id="sync-label">로컬 저장</span>
+      </div>
+    </div>
+
+    <div class="topbar-row filters">
+      <div class="seg" id="user-filter" role="tablist" aria-label="사용자 필터"></div>
+      <div class="month-nav">
+        <button type="button" class="icon-btn" id="month-prev" aria-label="이전 달">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button type="button" class="month-label" id="month-label" aria-live="polite">2026년 11월</button>
+        <button type="button" class="icon-btn" id="month-next" aria-label="다음 달">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- 대시보드 -->
+    <section class="view" id="view-dashboard" data-view="dashboard">
+      <div class="stat-grid">
+        <div class="stat">
+          <span class="stat-label">수입</span>
+          <strong class="stat-value income" id="sum-income">0원</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-label">지출</span>
+          <strong class="stat-value expense" id="sum-expense">0원</strong>
+        </div>
+        <div class="stat wide">
+          <span class="stat-label">순수입 <em id="sum-note"></em></span>
+          <strong class="stat-value net" id="sum-net">0원</strong>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>결제수단별 지출</h2>
+          <span class="hint" id="method-total"></span>
+        </div>
+        <div id="method-chart" class="chart-slot"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>누가 얼마나 썼을까</h2>
+          <span class="hint">이번 달 전체</span>
+        </div>
+        <div id="user-compare" class="compare"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>최근 내역</h2>
+          <button type="button" class="link-btn" data-goto="list">전체 보기</button>
+        </div>
+        <ul class="tx-list" id="recent-list"></ul>
+      </div>
+    </section>
+
+    <!-- 내역 -->
+    <section class="view" id="view-list" data-view="list" hidden>
+      <form class="panel form" id="tx-form" autocomplete="off">
+        <div class="panel-head"><h2 id="form-title">내역 추가</h2><button type="button" class="link-btn" id="form-cancel" hidden>취소</button></div>
+
+        <div class="row seg-row">
+          <div class="seg kind-seg" id="tx-kind" role="radiogroup" aria-label="구분">
+            <button type="button" class="on" data-kind="지출" role="radio" aria-checked="true">지출</button>
+            <button type="button" data-kind="수입" role="radio" aria-checked="false">수입</button>
+          </div>
+          <input type="date" id="tx-date" required aria-label="날짜" />
+        </div>
+
+        <label class="field">
+          <span>내용</span>
+          <input type="text" id="tx-title" placeholder="예: 이마트 장보기" required maxlength="60" />
+        </label>
+
+        <label class="field">
+          <span>금액</span>
+          <div class="amount-input">
+            <input type="text" id="tx-amount" inputmode="numeric" placeholder="0" required />
+            <span>원</span>
+          </div>
+        </label>
+
+        <div class="row two">
+          <label class="field">
+            <span>카테고리</span>
+            <input type="text" id="tx-category" list="category-list" placeholder="식비" maxlength="20" />
+            <datalist id="category-list"></datalist>
+          </label>
+          <label class="field">
+            <span>결제수단</span>
+            <select id="tx-method"></select>
+          </label>
+        </div>
+
+        <div class="row two">
+          <label class="field">
+            <span>사용자</span>
+            <select id="tx-user"></select>
+          </label>
+          <label class="field">
+            <span>메모 <em>선택</em></span>
+            <input type="text" id="tx-memo" placeholder="" maxlength="40" />
+          </label>
+        </div>
+
+        <button type="submit" class="primary" id="tx-submit">저장</button>
+        <p class="form-msg" id="tx-msg" role="status"></p>
+      </form>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>내역 <span class="count" id="list-count"></span></h2>
+          <div class="btn-row">
+            <button type="button" class="ghost" id="csv-export">CSV 내보내기</button>
+            <button type="button" class="ghost" id="csv-import-btn">가져오기</button>
+            <input type="file" id="csv-file" accept=".csv,text/csv" hidden />
+          </div>
+        </div>
+        <ul class="tx-list" id="tx-list"></ul>
+        <p class="empty" id="tx-empty" hidden>아직 내역이 없어요. 위에서 첫 지출을 기록해 보세요.</p>
+      </div>
+    </section>
+
+    <!-- 고정지출 -->
+    <section class="view" id="view-fixed" data-view="fixed" hidden>
+      <div class="stat-grid">
+        <div class="stat">
+          <span class="stat-label">고정지출 합계</span>
+          <strong class="stat-value" id="fixed-total">0원</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-label">이번 달 납부</span>
+          <strong class="stat-value income" id="fixed-paid">0원</strong>
+        </div>
+        <div class="stat wide">
+          <span class="stat-label">남은 금액</span>
+          <strong class="stat-value expense" id="fixed-left">0원</strong>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>고정지출</h2>
+          <button type="button" class="ghost" id="fixed-add-btn">+ 항목 추가</button>
+        </div>
+        <ul class="fixed-list" id="fixed-list"></ul>
+        <p class="empty" id="fixed-empty" hidden>고정지출이 없어요. 구독·공과금을 추가해 보세요.</p>
+      </div>
+
+      <form class="panel form" id="fixed-form" hidden autocomplete="off">
+        <div class="panel-head"><h2 id="fixed-form-title">고정지출 추가</h2></div>
+        <input type="hidden" id="fx-id" />
+        <label class="field"><span>항목명</span><input type="text" id="fx-name" required maxlength="40" placeholder="예: 넷플릭스" /></label>
+        <div class="row two">
+          <label class="field"><span>금액</span>
+            <div class="amount-input"><input type="text" id="fx-amount" inputmode="numeric" placeholder="0" required /><span>원</span></div>
+          </label>
+          <label class="field"><span>결제일</span><input type="number" id="fx-day" min="1" max="31" placeholder="1" /></label>
+        </div>
+        <div class="row two">
+          <label class="field"><span>결제수단</span><select id="fx-method"></select></label>
+          <label class="field"><span>담당</span><select id="fx-owner"></select></label>
+        </div>
+        <label class="field"><span>비고 <em>선택</em></span><input type="text" id="fx-note" maxlength="40" placeholder="매월 17일" /></label>
+        <div class="row two">
+          <button type="submit" class="primary" id="fx-submit">저장</button>
+          <button type="button" class="ghost" id="fixed-form-cancel">닫기</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 통장 쪼개기 -->
+    <section class="view" id="view-bank" data-view="bank" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>월급 쪼개기</h2>
+          <span class="hint">비율은 직접 고칠 수 있어요</span>
+        </div>
+        <label class="field salary-field">
+          <span>이번 달 월급</span>
+          <div class="amount-input">
+            <input type="text" id="salary-input" inputmode="numeric" placeholder="0" />
+            <span>원</span>
+          </div>
+        </label>
+        <div class="bank-summary" id="bank-summary"></div>
+      </div>
+
+      <div class="bank-cards" id="bank-list"></div>
+
+      <div class="panel">
+        <p class="fineprint">비율 합계가 100%가 아니면 남는 금액이 생기거나 초과합니다. 남은 금액은 <strong id="bank-rest">0원</strong>.</p>
+      </div>
+    </section>
+
+    <!-- 설정 -->
+    <section class="view" id="view-settings" data-view="settings" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>구글 시트 연동</h2>
+          <span class="badge" id="link-badge">미연결</span>
+        </div>
+        <p class="section-desc">내 구글 시트에 붙인 Apps Script 웹 앱 URL을 넣으면, 이 기기와 시트가 같은 데이터를 씁니다. URL은 이 브라우저에만 저장되고 앱 코드에는 들어가지 않습니다.</p>
+        <label class="field">
+          <span>웹 앱 URL</span>
+          <input type="url" id="sheet-url" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false" />
+        </label>
+        <div class="row two">
+          <button type="button" class="ghost" id="sheet-pull">시트에서 불러오기</button>
+          <button type="button" class="primary" id="sheet-push">시트로 저장하기</button>
+        </div>
+        <p class="fineprint" id="sync-info">마지막 동기화: 없음</p>
+        <p class="form-msg" id="sheet-msg" role="status"></p>
+        <details class="details">
+          <summary>Apps Script 붙이는 방법</summary>
+          <ol class="steps">
+            <li>구글 시트에서 <b>확장 프로그램 → Apps Script</b>를 엽니다.</li>
+            <li>이 저장소의 <code>apps-script/Code.gs</code> 내용을 붙여 넣고 저장합니다.</li>
+            <li><b>배포 → 새 배포</b>, 유형 <b>웹 앱</b>, 실행 계정 <b>나</b>, 액세스 <b>모든 사용자</b>로 배포합니다.</li>
+            <li>나온 <b>웹 앱 URL(/exec)</b>을 위 칸에 붙여 넣습니다.</li>
+          </ol>
+        </details>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>기본 설정</h2></div>
+        <label class="field">
+          <span>월급 기준액</span>
+          <div class="amount-input"><input type="text" id="set-salary" inputmode="numeric" placeholder="0" /><span>원</span></div>
+        </label>
+        <div class="row two">
+          <label class="field"><span>사용자 1</span><input type="text" id="set-user1" maxlength="8" /></label>
+          <label class="field"><span>사용자 2</span><input type="text" id="set-user2" maxlength="8" /></label>
+        </div>
+        <p class="fineprint">공용 라벨은 <b id="set-labels">정일, 유진</b>처럼 쉼표로 구분해 저장됩니다.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>데이터</h2></div>
+        <div class="btn-row wrap">
+          <button type="button" class="ghost" id="data-backup">JSON 백업</button>
+          <button type="button" class="ghost" id="data-restore-btn">JSON 복원</button>
+          <input type="file" id="data-restore" accept=".json,application/json" hidden />
+          <button type="button" class="ghost danger" id="data-reset">이 기기 데이터 비우기</button>
+        </div>
+        <p class="fineprint">데이터는 이 기기 브라우저(localStorage)에 저장됩니다. 시트를 연결하면 기기를 바꿔도 이어서 쓸 수 있어요.</p>
+      </div>
+
+      <div class="panel about">
+        <p><b>Ezi 가계부</b> · 부부 공용 가계부 웹앱</p>
+        <p class="fineprint">홈 화면에 추가하면 앱처럼 열립니다. 사파리에서 <b>공유 → 홈 화면에 추가</b>.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav" aria-label="주요 화면">
+    <button type="button" class="nav-btn on" data-view="dashboard">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h6V4H4v9zm0 7h6v-4H4v4zm10 0h6v-9h-6v9zm0-16v4h6V4h-6z"/></svg>
+      <span>대시보드</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="list">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span>내역</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="fixed">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9h-9V3z"/><path d="M14 2.2A9 9 0 0 1 21.8 10H14V2.2z"/></svg>
+      <span>고정지출</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="bank">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8m5-8v8m4-8v8m5-8v8"/><path d="M3 21h18"/></svg>
+      <span>통장</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="settings">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.4-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6 2 2 0 1 1 14 4.6a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg>
+      <span>설정</span>
+    </button>
+  </nav>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
